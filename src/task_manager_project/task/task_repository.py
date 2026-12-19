@@ -9,9 +9,6 @@ class TaskRepository(Protocol):
     def _row_to_task(self,row) -> Task: ...
 
     @abstractmethod
-    def insure_table(self) -> None: ...
-
-    @abstractmethod
     async def add(self, task: Task) -> None: ...
 
     @abstractmethod
@@ -42,32 +39,21 @@ class SQLTaskRepository(TaskRepository):
             status=Status(status_val),
         )
 
-    def insure_table(self) -> None:
-        with self.conn.cursor() as cursor:
-            cursor.execute(
-                """CREATE TABLE IF NOT EXISTS tasks (
-                    id TEXT PRIMARY KEY, 
-                    user_id TEXT,
-                    title TEXT NOT NULL,
-                    priority INTEGER NOT NULL CHECK (priority IN(1,2,3)),
-                    status TEXT NOT NULL
-                ); 
-            """)
 
     async def add(self, task: Task) -> None:
         with self.conn.cursor() as cursor:
             cursor.execute(
                 """
                 INSERT INTO tasks (id, user_id, title, priority, status)
-                VALUES (%s, %s, %s, %s, %s)
+                VALUES (%(id)s, %(user_id)s, %(title)s, %(priority)s, %(status)s)
                 """,
-                (
-                    task.id,
-                    task.user_id,
-                    task.title,
-                    task.priority.value,
-                    task.status.value
-                )
+                {
+                    "id": task.id,
+                    "user_id": task.user_id,
+                    "title": task.title,
+                    "priority": task.priority.value,
+                    "status": task.status.value,
+                },
             )
             self.conn.commit()
 
@@ -75,19 +61,16 @@ class SQLTaskRepository(TaskRepository):
         with self.conn.cursor() as cursor:
             cursor.execute(
                 """UPDATE tasks
-                SET user_id = %s
-                    title = %s
-                    priority = %s
-                    status = %s
-                WHERE id = %s;
+                SET user_id = (%(user_id)s, title = %(title)s, priority = %(priority)s,status =  %(status)s)
+                WHERE id = %(id)s;
                 """,
-                (
-                    task.id,
-                    task.user_id,
-                    task.title,
-                    task.priority.value,
-                    task.status.value
-                )
+                {
+                    "id": task.id,
+                    "user_id": task.user_id,
+                    "title": task.title,
+                    "priority": task.priority.value,
+                    "status": task.status.value,
+                },
             )
             self.conn.commit()
 
@@ -97,13 +80,16 @@ class SQLTaskRepository(TaskRepository):
                 """
                 SELECT id, user_id, title, priority, status
                 FROM tasks
-                WHERE id = %s
-                LIMIT %s OFFSET %s;
-                """,
-                (user_id,take,offset)
+                WHERE id = %(user_id)s
+                LIMIT %(take)s OFFSET %(offset)s;
+                """,{
+                    "id": user_id,
+                    "take": take,
+                    "offset": offset,
+                },
             )
             row = cursor.fetchall()
-            return row
+            return [self._row_to_task(row) for row in row]
 
     async def find_task_by_id(self, task_id: str) -> Task | None:
         with self.conn.cursor() as cursor:
@@ -111,9 +97,10 @@ class SQLTaskRepository(TaskRepository):
                 """
                 SELECT id, user_id, title, priority, status
                 FROM tasks
-                WHERE id = %s;
-                """,
-                (task_id,)
+                WHERE id = %(id)s;
+                """,{
+                    "id": task_id
+                },
             )
             rows = cursor.fetchone()
             if rows is None:
@@ -125,8 +112,10 @@ class SQLTaskRepository(TaskRepository):
             cursor.execute(
                 """
                 DELETE FROM tasks
-                WHERE id = %s,
-                """,
-                (task_id,),
+                WHERE id = %(id)s;
+                """,{
+                    "id": task_id
+                }
+
             )
         self.conn.commit()

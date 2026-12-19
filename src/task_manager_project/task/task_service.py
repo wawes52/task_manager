@@ -19,7 +19,6 @@ class TaskService:
         self._task_repository = task_repository
 
     async def create_task(self, priority: int, title: str, user_id: str):
-        self._task_repository.insure_table()
         validate_title(title)
         try:
             valid_priority = Priority(priority)

@@ -3,34 +3,33 @@ from task_manager_project.shared.id_generator import UUIDIdGenerator
 from task_manager_project.task.task_repository import SQLTaskRepository
 from task_manager_project.task.task_service import TaskService
 from task_manager_project.user.user import User
-from task_manager_project.user.user_repository import InMemoryUserRepository
+from task_manager_project.user.user_repository import SQLUserRepository
 from task_manager_project.user.user_service import UserService
 import asyncio
 import psycopg2
 from task_manager_project.shared.exceptions import DomainError
-from pathlib import Path
-from config import host,user,password,db_name
+from config import host,user_db,password_db,db_name
+from task_manager_project.data.init_db import init_db
+
+
 
 # TODO: inplamant auth
 # TODO: tests
 # TODO: FastApi
 # TODO: Postgres
 
-users_file = Path("data/users.csv")
-task_file = Path("data/tasks.csv")
-
-
 
 if __name__ == "__main__":
     conn = psycopg2.connect(
         host=host,
-        user=user,
-        password=password,
-        database=db_name
+        user=user_db,
+        password=password_db,
+        database=db_name,
     )
+    init_db(conn)
     _task_repository = SQLTaskRepository(conn=conn)
     _id_generator = UUIDIdGenerator()
-    _user_repository = InMemoryUserRepository()
+    _user_repository = SQLUserRepository(conn=conn)
     _task_service = TaskService(
         task_repository=_task_repository,
         id_generator=_id_generator,
@@ -52,15 +51,15 @@ if __name__ == "__main__":
             match use_case:
                 case "1":
                     name = input("Enter name")
-                    password = input("Enter password")
-                    current_user = asyncio.run(_user_service.login(name=name, password=password))
+                    plain_password = input("Enter password")
+                    current_user = asyncio.run(_user_service.login(name=name, password=plain_password))
                     print(f"Welcome {name}")
 
                 case "2":
                     name = input("Enter name")
-                    password = input("Enter password")
+                    plain_password = input("Enter password")
 
-                    current_user = asyncio.run(_user_service.register(name=name, password=password))
+                    current_user = asyncio.run(_user_service.register(name=name, password=plain_password))
                     print(f"Welcome {name}")
 
         except DomainError as e:
@@ -77,7 +76,7 @@ if __name__ == "__main__":
             print("4 - Mark as done")
             print("5 - Get the list of tasks")
             print("6 - Log out")
-            choice = input("Select category: (1-5)").strip()
+            choice = input("Select category: (1-6й)").strip()
 
             try:
                 match choice:
