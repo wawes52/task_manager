@@ -186,6 +186,8 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+config.py
+Makefile
 
 # Spyder project settings
 .spyderproject

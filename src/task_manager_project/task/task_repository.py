@@ -61,7 +61,10 @@ class SQLTaskRepository(TaskRepository):
         with self.conn.cursor() as cursor:
             cursor.execute(
                 """UPDATE tasks
-                SET user_id = (%(user_id)s, title = %(title)s, priority = %(priority)s,status =  %(status)s)
+                SET user_id = %(user_id)s,
+                  title = %(title)s,
+                  priority = %(priority)s,
+                  status =  %(status)s
                 WHERE id = %(id)s;
                 """,
                 {
@@ -80,10 +83,10 @@ class SQLTaskRepository(TaskRepository):
                 """
                 SELECT id, user_id, title, priority, status
                 FROM tasks
-                WHERE id = %(user_id)s
+                WHERE user_id = %(user_id)s
                 LIMIT %(take)s OFFSET %(offset)s;
                 """,{
-                    "id": user_id,
+                    "user_id": user_id,
                     "take": take,
                     "offset": offset,
                 },

@@ -5,4 +5,4 @@ venv/
 env/
 .env
 .DS_Store
-config.py/
+config.py

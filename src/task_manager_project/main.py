@@ -12,11 +12,9 @@ from config import host,user_db,password_db,db_name
 from task_manager_project.data.init_db import init_db
 
 
-
-# TODO: inplamant auth
+# TODO: implant auth
 # TODO: tests
 # TODO: FastApi
-# TODO: Postgres
 
 
 if __name__ == "__main__":
@@ -28,14 +26,13 @@ if __name__ == "__main__":
     )
     init_db(conn)
     _task_repository = SQLTaskRepository(conn=conn)
-    _id_generator = UUIDIdGenerator()
     _user_repository = SQLUserRepository(conn=conn)
+    _id_generator = UUIDIdGenerator()
     _task_service = TaskService(
         task_repository=_task_repository,
         id_generator=_id_generator,
     )
     _hasher = Pbkdf2Hasher()
-
     _user_service = UserService(
         hasher=_hasher,
         user_repository=_user_repository,
@@ -76,7 +73,7 @@ if __name__ == "__main__":
             print("4 - Mark as done")
             print("5 - Get the list of tasks")
             print("6 - Log out")
-            choice = input("Select category: (1-6й)").strip()
+            choice = input("Select category: (1-6)").strip()
 
             try:
                 match choice:

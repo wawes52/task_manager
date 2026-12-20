@@ -21,7 +21,8 @@ class UserService:
     async def register(self, name: str, password: str) -> User | None:
         validate_name(name)
         validate_password(password)
-        if await self._user_repository.find_by_name(name) is not None:
+        register_user = await self._user_repository.find_by_name(name)
+        if register_user is not None:
             raise ConflictError("User already exists")
 
         user = User(

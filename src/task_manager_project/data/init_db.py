@@ -8,10 +8,10 @@ def init_db(conn) -> None:
             );
                        
             CREATE TABLE IF NOT EXISTS tasks (
-                id TEXT PRIMARY KEY,
                 user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                id TEXT PRIMARY KEY,
                 title TEXT NOT NULL,
-                prioirty INTEGER NOT NULL CHECK (priority IN (1,2,3)),
+                priority INTEGER NOT NULL CHECK (priority IN (1,2,3)),
                 status TEXT NOT NULL
                 );
                 """
