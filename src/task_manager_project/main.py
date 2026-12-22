@@ -1,3 +1,11 @@
+import asyncio
+import os
+
+import psycopg2
+from dotenv import load_dotenv
+
+from task_manager_project.data.init_db import init_db
+from task_manager_project.shared.exceptions import DomainError
 from task_manager_project.shared.hashing import Pbkdf2Hasher
 from task_manager_project.shared.id_generator import UUIDIdGenerator
 from task_manager_project.task.task_repository import SQLTaskRepository
@@ -5,24 +13,19 @@ from task_manager_project.task.task_service import TaskService
 from task_manager_project.user.user import User
 from task_manager_project.user.user_repository import SQLUserRepository
 from task_manager_project.user.user_service import UserService
-import asyncio
-import psycopg2
-from task_manager_project.shared.exceptions import DomainError
-from config import host,user_db,password_db,db_name
-from task_manager_project.data.init_db import init_db
 
-
-# TODO: implant auth
 # TODO: tests
 # TODO: FastApi
 
+load_dotenv()
 
 if __name__ == "__main__":
     conn = psycopg2.connect(
-        host=host,
-        user=user_db,
-        password=password_db,
-        database=db_name,
+        host=os.environ["DATABASE_HOST"],
+        port=int(os.environ.get("DB_PORT", "5432")),
+        user=os.environ["DATABASE_USER"],
+        password=os.environ["DATABASE_PASSWORD"],
+        database=os.environ["DATABASE_NAME"],
     )
     init_db(conn)
     _task_repository = SQLTaskRepository(conn=conn)
@@ -49,14 +52,20 @@ if __name__ == "__main__":
                 case "1":
                     name = input("Enter name")
                     plain_password = input("Enter password")
-                    current_user = asyncio.run(_user_service.login(name=name, password=plain_password))
+                    current_user = asyncio.run(
+                        _user_service.login(name=name, password=plain_password)
+                    )
                     print(f"Welcome {name}")
 
                 case "2":
                     name = input("Enter name")
                     plain_password = input("Enter password")
 
-                    current_user = asyncio.run(_user_service.register(name=name, password=plain_password))
+                    current_user = asyncio.run(
+                        _user_service.register(
+                            name=name, password=plain_password
+                        )
+                    )
                     print(f"Welcome {name}")
 
         except DomainError as e:
@@ -81,31 +90,43 @@ if __name__ == "__main__":
                         title = input("Enter task name").strip()
 
                         priority = int(input("Enter priority task: '1-3'"))
-                        asyncio.run(_task_service.create_task(
-                            priority=priority, title=title, user_id=current_user.id
-                        ))
+                        asyncio.run(
+                            _task_service.create_task(
+                                priority=priority,
+                                title=title,
+                                user_id=current_user.id,
+                            )
+                        )
                         print("Task created")
 
                     case "2":
                         task_id = str(input("Enter task id").strip())
-                        asyncio.run(_task_service.delete_task(
-                            task_id=task_id, user_id=current_user.id
-                        ))
+                        asyncio.run(
+                            _task_service.delete_task(
+                                task_id=task_id, user_id=current_user.id
+                            )
+                        )
                         print("Task deleted")
 
                     case "3":
                         task_id = str(input("Input task id").strip())
                         priority = int(input("Input priority").strip())
-                        asyncio.run(_task_service.update_priority(
-                            task_id=task_id, priority=priority, user_id=current_user.id
-                        ))
+                        asyncio.run(
+                            _task_service.update_priority(
+                                task_id=task_id,
+                                priority=priority,
+                                user_id=current_user.id,
+                            )
+                        )
                         print("Task's priority changed")
 
                     case "4":
                         task_id = str(input("Input task id").strip())
-                        asyncio.run(_task_service.mark_as_done(
-                            task_id=task_id, user_id=current_user.id
-                        ))
+                        asyncio.run(
+                            _task_service.mark_as_done(
+                                task_id=task_id, user_id=current_user.id
+                            )
+                        )
                         print("Task done")
 
                     case "5":
@@ -115,9 +136,13 @@ if __name__ == "__main__":
                         take = int(
                             input("Enter the number of tasks you want to show")
                         )
-                        tasks = asyncio.run(_task_service.get_user_tasks(
-                            user_id=current_user.id, take=take, offset=offset
-                        ))
+                        tasks = asyncio.run(
+                            _task_service.get_user_tasks(
+                                user_id=current_user.id,
+                                take=take,
+                                offset=offset,
+                            )
+                        )
                         for task in tasks:
                             print(task)
 
@@ -127,6 +152,3 @@ if __name__ == "__main__":
                 print(f" Enter error: {e}")
                 print("Try again.\n")
                 continue
-
-
-

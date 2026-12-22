@@ -1,13 +1,16 @@
+from task_manager_project.shared.exceptions import (
+    ConflictError,
+    InvalidDataError,
+    NotFoundError,
+)
 from task_manager_project.shared.id_generator import IdGenerator
 from task_manager_project.shared.validation import (
     check_ownership_by_user_id,
     validate_title,
 )
-from task_manager_project.task.task import Priority, Task, Status
+from task_manager_project.task.task import Priority, Status, Task
 from task_manager_project.task.task_repository import TaskRepository
-from task_manager_project.shared.exceptions import (
-    InvalidDataError, NotFoundError, ConflictError
-)
+
 
 class TaskService:
     def __init__(
@@ -31,9 +34,10 @@ class TaskService:
             user_id=user_id,
             priority=valid_priority,
             title=title,
-            status=Status.NEW
+            status=Status.NEW,
         )
         await self._task_repository.add(task)
+        return task
 
     async def get_user_tasks(self, user_id: str, offset: int, take: int):
         return await self._task_repository.find_by_user_id(
@@ -46,10 +50,14 @@ class TaskService:
             raise NotFoundError("Task not found")
 
         if not check_ownership_by_user_id(user_id, task):
-            raise ConflictError("You don't have permission to delete this task")
+            raise ConflictError(
+                "You don't have permission to delete this task"
+            )
         await self._task_repository.delete_task(task_id)
 
-    async def update_priority(self, user_id: str, task_id: str, priority: int) -> None:
+    async def update_priority(
+        self, user_id: str, task_id: str, priority: int
+    ) -> None:
         try:
             valid_priority = Priority(priority)
         except ValueError:
@@ -61,7 +69,9 @@ class TaskService:
             raise NotFoundError("Task not found")
 
         if not check_ownership_by_user_id(user_id, task):
-            raise ConflictError("You don't have permission to change the priority")
+            raise ConflictError(
+                "You don't have permission to change the priority"
+            )
 
         task.change_priority(valid_priority)
         await self._task_repository.save(task)
@@ -77,8 +87,9 @@ class TaskService:
             raise NotFoundError("Task not found")
 
         if not check_ownership_by_user_id(user_id, task):
-            raise ConflictError("You don't have permission to change the status")
+            raise ConflictError(
+                "You don't have permission to change the status"
+            )
 
         task.mark_as_done()
         await self._task_repository.save(task)
-

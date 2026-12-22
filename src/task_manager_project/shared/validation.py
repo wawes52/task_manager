@@ -1,7 +1,5 @@
+from task_manager_project.shared.exceptions import InvalidDataError
 from task_manager_project.task.task import Task
-from task_manager_project.shared.exceptions import (
-    InvalidDataError
-)
 
 
 def validate_name(name: str) -> bool:
@@ -13,6 +11,7 @@ def validate_name(name: str) -> bool:
         )
     return True
 
+
 def validate_password(password: str) -> bool:
     min_length_password = 8
     max_length = 20
@@ -22,6 +21,7 @@ def validate_password(password: str) -> bool:
         )
     return True
 
+
 def validate_title(title: str) -> bool:
     min_length_task = 5
     max_length = 25
@@ -30,6 +30,7 @@ def validate_title(title: str) -> bool:
             f"Minimum symbol:{min_length_task},Maximum sybmol:{max_length}"
         )
     return True
+
 
 def check_ownership_by_user_id(user_id: str, task: Task) -> bool:
     return task.user_id == user_id

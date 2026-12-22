@@ -1,5 +1,3 @@
-
-
 class User:
     def __init__(self, id: str, name: str, hashed_password: str):
         self.id: str = id

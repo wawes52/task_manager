@@ -13,7 +13,14 @@ class Priority(Enum):
 
 
 class Task:
-    def __init__(self, id: str, user_id: str, title: str, priority: Priority, status: Status):
+    def __init__(
+        self,
+        id: str,
+        user_id: str,
+        title: str,
+        priority: Priority,
+        status: Status,
+    ):
         self.user_id: str = user_id
         self.id: str = id
         self.title: str = title
@@ -21,7 +28,10 @@ class Task:
         self.status: Status = status
 
     def __str__(self):
-        return f"Task {self.title}: Priority: {self.priority}, Status: {self.status}, ID: {self.id}"
+        return (
+            f"Task {self.title}: Priority: {self.priority},"
+            f" Status: {self.status}, ID: {self.id}"
+        )
 
     def mark_as_done(self):
         if self.status == Status.DONE:

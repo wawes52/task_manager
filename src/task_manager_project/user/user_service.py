@@ -1,11 +1,17 @@
+from task_manager_project.shared.exceptions import (
+    ConflictError,
+    InvalidDataError,
+    NotFoundError,
+)
 from task_manager_project.shared.hashing import Hasher
 from task_manager_project.shared.id_generator import IdGenerator
-from task_manager_project.shared.validation import validate_name, validate_password
+from task_manager_project.shared.validation import (
+    validate_name,
+    validate_password,
+)
 from task_manager_project.user.user import User
 from task_manager_project.user.user_repository import UserRepository
-from task_manager_project.shared.exceptions import (ConflictError, NotFoundError, InvalidDataError
 
-)
 
 class UserService:
     def __init__(
@@ -45,8 +51,3 @@ class UserService:
             raise InvalidDataError("Incorrect user credentials")
 
         return user
-
-
-
-
-

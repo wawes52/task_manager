@@ -9,6 +9,6 @@ __pycache__
 build
 dist
 docs
-tests
+src/task_manager_project/tests
 *.log
 *.sqlite3

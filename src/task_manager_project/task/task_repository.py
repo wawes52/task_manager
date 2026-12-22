@@ -1,12 +1,12 @@
 from abc import abstractmethod
 from typing import Protocol
-from task_manager_project.task.task import Task, Priority, Status
+
+from task_manager_project.task.task import Priority, Status, Task
 
 
 class TaskRepository(Protocol):
-
     @abstractmethod
-    def _row_to_task(self,row) -> Task: ...
+    def _row_to_task(self, row) -> Task: ...
 
     @abstractmethod
     async def add(self, task: Task) -> None: ...
@@ -15,7 +15,9 @@ class TaskRepository(Protocol):
     async def save(self, task: Task) -> None: ...
 
     @abstractmethod
-    async def find_by_user_id(self, user_id: str, offset: int, take: int) -> list[Task]: ...
+    async def find_by_user_id(
+        self, user_id: str, offset: int, take: int
+    ) -> list[Task]: ...
 
     @abstractmethod
     async def find_task_by_id(self, task_id: str) -> Task | None: ...
@@ -25,7 +27,6 @@ class TaskRepository(Protocol):
 
 
 class SQLTaskRepository(TaskRepository):
-
     def __init__(self, conn):
         self.conn = conn
 
@@ -39,13 +40,20 @@ class SQLTaskRepository(TaskRepository):
             status=Status(status_val),
         )
 
-
     async def add(self, task: Task) -> None:
         with self.conn.cursor() as cursor:
             cursor.execute(
                 """
-                INSERT INTO tasks (id, user_id, title, priority, status)
-                VALUES (%(id)s, %(user_id)s, %(title)s, %(priority)s, %(status)s)
+                INSERT INTO tasks (id,
+                 user_id,
+                  title,
+                   priority,
+                    status)
+                VALUES (%(id)s,
+                 %(user_id)s,
+                  %(title)s,
+                   %(priority)s,
+                    %(status)s)
                 """,
                 {
                     "id": task.id,
@@ -77,7 +85,9 @@ class SQLTaskRepository(TaskRepository):
             )
             self.conn.commit()
 
-    async def find_by_user_id(self, user_id: str, offset: int, take: int) -> list[Task]:
+    async def find_by_user_id(
+        self, user_id: str, offset: int, take: int
+    ) -> list[Task]:
         with self.conn.cursor() as cursor:
             cursor.execute(
                 """
@@ -85,7 +95,8 @@ class SQLTaskRepository(TaskRepository):
                 FROM tasks
                 WHERE user_id = %(user_id)s
                 LIMIT %(take)s OFFSET %(offset)s;
-                """,{
+                """,
+                {
                     "user_id": user_id,
                     "take": take,
                     "offset": offset,
@@ -101,9 +112,8 @@ class SQLTaskRepository(TaskRepository):
                 SELECT id, user_id, title, priority, status
                 FROM tasks
                 WHERE id = %(id)s;
-                """,{
-                    "id": task_id
-                },
+                """,
+                {"id": task_id},
             )
             rows = cursor.fetchone()
             if rows is None:
@@ -116,9 +126,7 @@ class SQLTaskRepository(TaskRepository):
                 """
                 DELETE FROM tasks
                 WHERE id = %(id)s;
-                """,{
-                    "id": task_id
-                }
-
+                """,
+                {"id": task_id},
             )
         self.conn.commit()

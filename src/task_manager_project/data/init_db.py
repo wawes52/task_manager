@@ -14,6 +14,5 @@ def init_db(conn) -> None:
                 priority INTEGER NOT NULL CHECK (priority IN (1,2,3)),
                 status TEXT NOT NULL
                 );
-                """
-            )
+                """)
         conn.commit()

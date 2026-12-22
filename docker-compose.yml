@@ -5,9 +5,9 @@ services:
     container_name: aviation_db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DATABASE_NAME}
-      POSTGRES_USER: ${DATABASE_USER}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${mydb}
+      POSTGRES_USER: ${postgres}
+      POSTGRES_PASSWORD: ${QZMP089!@#}
     ports:
       - "${DATABASE_PORT:-5432}:5432"
     volumes:
@@ -23,14 +23,14 @@ services:
       context: .
       dockerfile: Dockerfile
       target: runtime
-    container_name: aviation_backend
+    container_name: src
     restart: unless-stopped
     env_file:
       - .env
     environment:
       DATABASE_HOST: db
     ports:
-      - "${PORT:-8000}:8000"
+      - "${PORT:-5432}:5432"
 
       # Монтируем содержимое src в корень рабочего каталога /app
 
