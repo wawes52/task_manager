@@ -1,12 +1,16 @@
 from abc import abstractmethod
 from typing import Protocol
 
+from psycopg2.extensions import connection as PgConnection
+
 from task_manager_project.task.task import Priority, Status, Task
 
 
 class TaskRepository(Protocol):
     @abstractmethod
-    def _row_to_task(self, row) -> Task: ...
+    def _row_to_task(
+        self, row: tuple[str, str, str, Priority, Status]
+    ) -> Task: ...
 
     @abstractmethod
     async def add(self, task: Task) -> None: ...
@@ -27,10 +31,12 @@ class TaskRepository(Protocol):
 
 
 class SQLTaskRepository(TaskRepository):
-    def __init__(self, conn):
-        self.conn = conn
+    def __init__(self, conn: PgConnection):
+        self.conn: PgConnection = conn
 
-    def _row_to_task(self, row: tuple) -> Task:
+    def _row_to_task(
+        self, row: tuple[str, str, str, Priority, Status]
+    ) -> Task:
         task_id, user_id, title, priority_val, status_val = row
         return Task(
             id=task_id,

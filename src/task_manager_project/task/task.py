@@ -27,19 +27,19 @@ class Task:
         self.priority: Priority = priority
         self.status: Status = status
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             f"Task {self.title}: Priority: {self.priority},"
             f" Status: {self.status}, ID: {self.id}"
         )
 
-    def mark_as_done(self):
+    def mark_as_done(self) -> Status:
         if self.status == Status.DONE:
             raise ValueError("Task is already done")
         self.status = Status.DONE
         return self.status
 
-    def change_priority(self, priority: Priority):
+    def change_priority(self, priority: Priority) -> Priority:
         if self.priority is priority:
             raise ValueError("This priority is already set")
         self.priority = priority

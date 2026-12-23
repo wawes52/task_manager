@@ -131,5 +131,5 @@ def delete_rows(
         raise
 
 
-def write_rows():
+def write_rows() -> None:
     return None

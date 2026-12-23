@@ -1,4 +1,7 @@
-def init_db(conn) -> None:
+from psycopg2.extensions import connection as PgConnection
+
+
+def init_db(conn: PgConnection) -> None:
     with conn.cursor() as cursor:
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS users (

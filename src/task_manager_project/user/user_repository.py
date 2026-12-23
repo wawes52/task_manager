@@ -1,12 +1,14 @@
 from abc import abstractmethod
 from typing import Protocol
 
+from psycopg2.extensions import connection as PgConnection
+
 from task_manager_project.user.user import User
 
 
 class UserRepository(Protocol):
     @abstractmethod
-    def _row_to_user(self, row: tuple) -> User: ...
+    def _row_to_user(self, row: tuple[str, str, str]) -> User: ...
 
     @abstractmethod
     async def add(self, user: User) -> None: ...
@@ -16,10 +18,10 @@ class UserRepository(Protocol):
 
 
 class SQLUserRepository(UserRepository):
-    def __init__(self, conn):
-        self.conn = conn
+    def __init__(self, conn: PgConnection) -> None:
+        self.conn: PgConnection = conn
 
-    def _row_to_user(self, row: tuple) -> User:
+    def _row_to_user(self, row: tuple[str, str, str]) -> User:
         id, name, hashed_password = row
         return User(id=id, name=name, hashed_password=hashed_password)
 
@@ -52,4 +54,3 @@ class SQLUserRepository(UserRepository):
         if row is None:
             return None
         return self._row_to_user(row)
-

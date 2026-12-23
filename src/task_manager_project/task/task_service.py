@@ -21,7 +21,9 @@ class TaskService:
         self._id_generator = id_generator
         self._task_repository = task_repository
 
-    async def create_task(self, priority: int, title: str, user_id: str):
+    async def create_task(
+        self, priority: int, title: str, user_id: str
+    ) -> Task:
         validate_title(title)
         try:
             valid_priority = Priority(priority)
@@ -39,12 +41,14 @@ class TaskService:
         await self._task_repository.add(task)
         return task
 
-    async def get_user_tasks(self, user_id: str, offset: int, take: int):
+    async def get_user_tasks(
+        self, user_id: str, offset: int, take: int
+    ) -> list[Task]:
         return await self._task_repository.find_by_user_id(
             user_id=user_id, offset=offset, take=take
         )
 
-    async def delete_task(self, user_id, task_id):
+    async def delete_task(self, user_id: str, task_id: str) -> None:
         task = await self._task_repository.find_task_by_id(task_id)
         if task is None:
             raise NotFoundError("Task not found")
@@ -78,9 +82,9 @@ class TaskService:
 
     async def mark_as_done(
         self,
-        task_id,
-        user_id,
-    ):
+        task_id: str,
+        user_id: str,
+    ) -> None:
         task = await self._task_repository.find_task_by_id(task_id)
 
         if task is None:
