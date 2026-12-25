@@ -12,8 +12,5 @@ def get_connection() -> connection:
     password = os.environ["POSTGRES_PASSWORD"]
 
     return psycopg2.connect(
-        host=host,
-        port=port,
-        dbname=dbname,
-        user=user,
-        password=password)
+        host=host, port=port, dbname=dbname, user=user, password=password
+    )

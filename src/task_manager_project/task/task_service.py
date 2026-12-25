@@ -6,12 +6,8 @@ from task_manager_project.shared.exceptions import (
 from task_manager_project.shared.id_generator import IdGenerator
 from task_manager_project.shared.validation import (
     check_ownership_by_user_id,
-<<<<<<< HEAD
     validate_priority,
     validate_title,
-=======
-    validate_title,validate_priority
->>>>>>> 6542546d8b528786a6ecc4476a0ef91855ffc9cc
 )
 from task_manager_project.task.task import Priority, Status, Task
 from task_manager_project.task.task_repository import TaskRepository
@@ -36,13 +32,7 @@ class TaskService:
         try:
             valid_priority = Priority(priority)
         except ValueError as exc:
-<<<<<<< HEAD
             raise InvalidDataError("Priority is invalid") from exc
-=======
-            raise InvalidDataError(
-                "Priority is invalid"
-            ) from exc
->>>>>>> 6542546d8b528786a6ecc4476a0ef91855ffc9cc
 
         task_id = self._id_generator.generate()
         task = Task(
@@ -65,9 +55,7 @@ class TaskService:
     async def delete_task(self, user_id: str, task_id: str) -> None:
         task = await self._task_repository.find_task_by_id(task_id)
         if task is None:
-            raise NotFoundError(
-                "Task not found"
-            )
+            raise NotFoundError("Task not found")
 
         if not check_ownership_by_user_id(user_id, task):
             raise ConflictError(
@@ -83,16 +71,12 @@ class TaskService:
             priority = int(priority)
             valid_priority = Priority(priority)
         except ValueError:
-            raise InvalidDataError(
-                "Priority is invalid"
-            )
+            raise InvalidDataError("Priority is invalid")
 
         task = await self._task_repository.find_task_by_id(task_id)
 
         if task is None:
-            raise NotFoundError(
-                "Task not found"
-            )
+            raise NotFoundError("Task not found")
 
         if not check_ownership_by_user_id(user_id, task):
             raise ConflictError(
@@ -110,9 +94,7 @@ class TaskService:
         task = await self._task_repository.find_task_by_id(task_id)
 
         if task is None:
-            raise NotFoundError(
-                "Task not found"
-            )
+            raise NotFoundError("Task not found")
 
         if not check_ownership_by_user_id(user_id, task):
             raise ConflictError(
