@@ -32,7 +32,7 @@ def validate_title(title: str) -> bool:
     return True
 
 
-def validate_priority(priority) -> bool:
+def validate_priority(priority: str | int) -> bool:
     priority = str(priority)
     if priority not in ["1", "2", "3"]:
         raise InvalidDataError("Incorrect priority")
