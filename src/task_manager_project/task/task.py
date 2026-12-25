@@ -1,7 +1,11 @@
 from enum import Enum
+<<<<<<< HEAD
 
 from task_manager_project.shared.exceptions import ConflictError
 
+=======
+from task_manager_project.shared.exceptions import ConflictError
+>>>>>>> 6542546d8b528786a6ecc4476a0ef91855ffc9cc
 
 class Status(Enum):
     NEW = "new"
