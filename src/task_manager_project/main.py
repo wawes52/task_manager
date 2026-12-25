@@ -1,9 +1,8 @@
 import asyncio
-import os
 
-import psycopg2
 from dotenv import load_dotenv
 
+from task_manager_project.data.build_container import get_connection
 from task_manager_project.data.init_db import init_db
 from task_manager_project.shared.exceptions import DomainError
 from task_manager_project.shared.hashing import Pbkdf2Hasher
@@ -14,19 +13,15 @@ from task_manager_project.user.user import User
 from task_manager_project.user.user_repository import SQLUserRepository
 from task_manager_project.user.user_service import UserService
 
-# TODO: tests
+# TODO: migrations
 # TODO: FastApi
 
 load_dotenv()
-
 if __name__ == "__main__":
-    conn = psycopg2.connect(
-        host=os.environ["DATABASE_HOST"],
-        port=int(os.environ.get("DB_PORT", "5432")),
-        user=os.environ["DATABASE_USER"],
-        password=os.environ["DATABASE_PASSWORD"],
-        database=os.environ["DATABASE_NAME"],
-    )
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT version();")
+            print(cur.fetchone())
     init_db(conn)
     _task_repository = SQLTaskRepository(conn=conn)
     _user_repository = SQLUserRepository(conn=conn)
@@ -88,8 +83,7 @@ if __name__ == "__main__":
                 match choice:
                     case "1":
                         title = input("Enter task name").strip()
-
-                        priority = int(input("Enter priority task: '1-3'"))
+                        priority = input("Enter priority task: '1-3'")
                         asyncio.run(
                             _task_service.create_task(
                                 priority=priority,
@@ -110,7 +104,7 @@ if __name__ == "__main__":
 
                     case "3":
                         task_id = str(input("Input task id").strip())
-                        priority = int(input("Input priority").strip())
+                        priority = input("Input priority")
                         asyncio.run(
                             _task_service.update_priority(
                                 task_id=task_id,

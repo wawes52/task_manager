@@ -1,5 +1,7 @@
 from enum import Enum
 
+from task_manager_project.shared.exceptions import ConflictError
+
 
 class Status(Enum):
     NEW = "new"
@@ -35,12 +37,12 @@ class Task:
 
     def mark_as_done(self) -> Status:
         if self.status == Status.DONE:
-            raise ValueError("Task is already done")
+            raise ConflictError("Task is already done")
         self.status = Status.DONE
         return self.status
 
     def change_priority(self, priority: Priority) -> Priority:
         if self.priority is priority:
-            raise ValueError("This priority is already set")
+            raise ConflictError("This priority is already set")
         self.priority = priority
         return self.priority
