@@ -1,8 +1,5 @@
 import os
-<<<<<<< HEAD
 
-=======
->>>>>>> 6542546d8b528786a6ecc4476a0ef91855ffc9cc
 import psycopg2
 from psycopg2.extensions import connection
 
@@ -19,9 +16,4 @@ def get_connection() -> connection:
         port=port,
         dbname=dbname,
         user=user,
-        password=password,
-<<<<<<< HEAD
-    )
-=======
-    )
->>>>>>> 6542546d8b528786a6ecc4476a0ef91855ffc9cc
+        password=password)
